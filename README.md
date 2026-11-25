@@ -1,41 +1,71 @@
-# ⚽ MouFut
+<div align="center">
 
-**El compañero de partido que funciona sin servidor central.**
+<img src="landing/favicon.svg" alt="Logo de MouFut: estrella verde dentro de un círculo" width="96" />
 
-> *El partido pasa, no la conexión.*
+# MouFut
 
-MouFut conecta a la hinchada de alrededor por una **malla peer-to-peer** (sin servidor),
-comenta el partido y traduce texto con **IA que corre en tu propio equipo** (sin nube), y
-lleva la **quiniela del grupo** con apuestas firmadas entre peers (la cartera WDK arranca
-en modo demo y el pago a los ganadores todavía no se envía desde la app). Pensado para estadios
-llenos y bares a reventar durante el Mundial, donde la señal celular se satura.
+### El compañero de partido que funciona sin servidor central.
 
-Proyecto para la **Tether Developers Cup**.
-Pista: **QVAC (IA local)**, apoyada en **Pears (P2P)** y **WDK (carteras)**.
+*El partido pasa, no la conexión.*
 
-🔗 **Página de presentación:** https://moufut.vercel.app *(landing estática — MouFut en sí es una app de escritorio P2P, no un sitio web; ver "Instalación paso a paso" abajo)*
+[![Página del proyecto](https://img.shields.io/badge/Página-moufut.vercel.app-0F5A3D?style=for-the-badge&logo=vercel&logoColor=white)](https://moufut.vercel.app)
+[![Release v1.0](https://img.shields.io/badge/Release-v1.0-1f2937?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ALFA117/moufut/releases/tag/v1.0)
+[![Tether Developers Cup](https://img.shields.io/badge/Tether_Developers_Cup-2026-009393?style=for-the-badge)](#-hackathon)
+[![Licencia Apache 2.0](https://img.shields.io/badge/Licencia-Apache_2.0-555?style=for-the-badge)](LICENSE)
+
+![Pears](https://img.shields.io/badge/Pears-Holepunch-111111)
+![Hyperswarm](https://img.shields.io/badge/Hyperswarm-P2P-0F5A3D)
+![QVAC](https://img.shields.io/badge/QVAC_SDK-IA_on--device-009393)
+![WDK](https://img.shields.io/badge/Tether_WDK-cartera-009393)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Ethers](https://img.shields.io/badge/ethers.js-2535a0)
+
+<br/>
+
+<img src="docs/img/hero.jpg" alt="La página de MouFut en una laptop y en un celular: el compañero de partido que funciona sin servidor central" width="100%" />
+
+**[Página del proyecto](https://moufut.vercel.app)** · **[Cómo funciona](#-cómo-funciona)** · **[Instalarlo](#-correrlo-en-tu-compu)** · **[Guía paso a paso](docs/INSTALACION.md)**
+
+</div>
+
+> [!NOTE]
+> **MouFut es una app de escritorio P2P (Pear), no un sitio web.** [moufut.vercel.app](https://moufut.vercel.app) es solo la página de presentación; las capturas de esta página son de ahí, y la demo que muestra es una simulación con datos de ejemplo. Para usar la app real sigue [Correrlo en tu compu](#-correrlo-en-tu-compu).
 
 ---
 
-## Por qué MouFut
+## 🎯 El problema
 
-En un estadio lleno la red celular se satura y casi todas las apps de fútbol mueren
-porque dependen de un backend inalcanzable. MouFut vive justo ahí: no depende de un
-servidor propio que se pueda caer, saturar o censurar.
+En un estadio lleno o un bar a reventar durante el Mundial, la red celular se satura y casi todas las apps de fútbol dejan de funcionar porque **dependen de un backend que se vuelve inalcanzable**.
 
-- **Sin servidor central, resistente a censura** gracias a la malla P2P de Pears — por
-  defecto el descubrimiento de peers usa la DHT pública de Hyperswarm, que sí
-  necesita algo de conexión. Para el caso de uso real de un estadio o bar sin señal,
-  MouFut también soporta un **modo LAN 100% sin internet**: un dispositivo levanta su
-  propio nodo bootstrap de HyperDHT en la red local y los demás se conectan ahí en vez
-  de a internet (ver "Paso 6b" más abajo).
-- **Privado por diseño**: la IA corre en tu equipo (QVAC) o, si alguien de la sala se
-  ofrece como worker, en el equipo de ese peer; nunca en una nube.
-- **Quiniela entre amigos**: apuestas firmadas (Ed25519) y marcador por consenso entre
-  peers, con cartera autocustodial WDK (modo demo por defecto). La app calcula a los
-  ganadores; la transferencia en USDt todavía no está automatizada.
+## 💡 La solución
 
-## Las tres capas
+MouFut no tiene ese punto único de falla:
+
+- **Sin servidor central.** La hinchada de alrededor se conecta por una **malla peer-to-peer** (Pears / Hyperswarm). Por defecto el descubrimiento usa la DHT pública de Hyperswarm, que sí necesita algo de conexión; para un estadio sin señal hay un **modo LAN 100 % sin internet**: un dispositivo levanta su propio nodo bootstrap en la red local y los demás lo encuentran por mDNS.
+- **IA privada.** El comentarista táctico (MouBot) y la traducción de texto corren **en tu propio equipo** con QVAC, o en el de un peer de la sala que se ofrezca como worker. Nunca en una nube.
+- **Quiniela entre amigos.** Apuestas firmadas con Ed25519 y marcador final por consenso entre peers, con cartera autocustodial WDK.
+
+Así se ve una sala en la simulación de la página (mensajes de ejemplo):
+
+```
+ Peer:   ¿Vieron esa jugada?
+ Tú:     ¡Casi gol!
+         ⚽ GOL
+ Peer:   ¡GOOOOL! Qué jugada
+```
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/demo.jpg" alt="Sección de demo de la página: chat P2P, MouBot IA y quiniela, simulados en el navegador" /><p align="center"><sub>Chat P2P, MouBot IA y quiniela (simulación en la página).</sub></p></td>
+<td width="50%"><img src="docs/img/capas.jpg" alt="Las tres capas: Pears para P2P, QVAC para IA y WDK para el dinero" /><p align="center"><sub>Tres capas, todas en el dispositivo.</sub></p></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/img/porque.jpg" alt="Por qué MouFut: sin servidor central, privado por diseño y dinero entre amigos" /><p align="center"><sub>Lo importante sobrevive sin un servidor.</sub></p></td>
+<td width="50%"><img src="docs/img/oscuro.jpg" alt="La portada de la página de MouFut en modo oscuro" /><p align="center"><sub>Modo oscuro.</sub></p></td>
+</tr>
+</table>
+
+## 🧱 Las tres capas
 
 | Capa | Stack de Tether | Qué hace |
 |------|-----------------|----------|
@@ -46,22 +76,25 @@ servidor propio que se pueda caer, saturar o censurar.
 > **Regla de la pista QVAC:** toda la IA (inferencia y traducción) corre en el
 > dispositivo mediante el SDK de QVAC. **Cero APIs de IA en la nube.**
 
-## Arquitectura
+## 🧠 Cómo funciona
 
-```
-┌─────────────────────────────────────────────┐
-│                  MouFut                        │
-│        (Bare / Pears runtime, multiplataforma) │
-├───────────────┬───────────────┬───────────────┤
-│   CAPA P2P     │   CAPA IA      │  CAPA DINERO   │
-│   (Pears)      │   (QVAC)       │   (WDK)        │
-│ swarm/chat/    │ comentarista/  │ cartera +      │
-│ tablón         │ traducción     │ quiniela       │
-└───────────────┴───────────────┴───────────────┘
-     Todo corre en el equipo. Sin backend propio.
+```mermaid
+flowchart LR
+    A["Peer A: app Pear"] <-->|Hyperswarm| B["Peer B: app Pear"]
+    A <-->|Hyperswarm| C["Peer C: worker de IA"]
+    D["DHT publica o bootstrap LAN por mDNS"] -.->|descubrimiento| A
+    D -.-> B
+    D -.-> C
+    A --> E["QVAC: comentarista y traduccion locales"]
+    C --> E
+    A --> F["WDK: cartera de sesion"]
+    F --> G["Quiniela: apuestas Ed25519 y consenso"]
 ```
 
-## Estructura del repo
+Todo corre en el equipo, sobre el runtime Bare/Pear (Windows, macOS y Linux). No hay backend propio.
+
+<details>
+<summary><b>Estructura del repo</b></summary>
 
 ```
 moufut/
@@ -79,227 +112,33 @@ moufut/
 └── demo/                  # guion del video de 3 min
 ```
 
-## Requisitos
+</details>
 
-- **Node.js** 18+ (se probó con Node 22) — verifica con `node -v`.
-- **npm** (viene con Node).
-- **Pears / Bare runtime** — se instala en el Paso 1 de abajo. Doc oficial: https://docs.pears.com/
-- Salida **UDP** sin bloquear en tu red/firewall — Hyperswarm necesita UDP para el DHT (ver "Solución de problemas" si la malla no conecta).
-- Dos dispositivos (o dos terminales en la misma máquina) si quieres probar la malla P2P con más de un peer.
-- ~1–2 GB libres de disco para los modelos de IA de QVAC (se descargan la primera vez que arranca la app).
+## ⚠️ Lo que todavía no hace
 
----
+- **El pago de la quiniela no se envía solo:** la app calcula a los ganadores, pero la transferencia en USDt todavía no está automatizada.
+- **La cartera arranca en modo demo** sobre Sepolia (testnet): dirección real derivada de la semilla, balance y envíos simulados. El modo real es opcional ([Paso 5](docs/INSTALACION.md#paso-5--tu-cartera-de-sesión)).
+- **La traducción de voz** (`src/ai/translator.js`, Whisper + NMT) está escrita pero aún no se conecta a la interfaz.
+- Falta probar en 2+ dispositivos físicos con la red congestionada o sin internet, y grabar el video final.
 
-## Instalación paso a paso
+## 🚀 Correrlo en tu compu
 
-Sigue los pasos en orden. Cada uno indica qué deberías ver si salió bien, y a
-qué sección de "Solución de problemas" saltar si no.
-
-### Paso 1 — Instalar el runtime Pear (una sola vez por máquina)
+Necesitas Node.js 18+ y salida UDP sin bloquear (Hyperswarm la usa para la DHT). La primera vez se descargan los modelos de QVAC (~1–2 GB).
 
 ```bash
-npm install -g pear
-pear --version
-```
-
-Debería imprimir un número de versión. Si el comando `pear` no se reconoce
-después de instalarlo, cierra y vuelve a abrir la terminal (o revisa que la
-carpeta global de npm esté en tu `PATH`).
-
-### Paso 2 — Obtener el código
-
-**Opción A — con git:**
-
-```bash
+npm install -g pear            # runtime Pear, una sola vez
 git clone https://github.com/ALFA117/moufut.git
 cd moufut
-```
-
-**Opción B — sin git:** descarga el [ZIP del código](https://github.com/ALFA117/moufut/archive/refs/heads/master.zip),
-descomprímelo y abre una terminal dentro de esa carpeta.
-
-### Paso 3 — Instalar dependencias
-
-```bash
 npm install
+npm start                      # = pear run --dev .
 ```
 
-Esto instala Hyperswarm/Hypercore (P2P), `@qvac/sdk` (IA) y `@tetherto/wdk`
-+ `wdk-wallet-evm` (cartera). Puede tardar unos minutos la primera vez porque
-`@qvac/sdk` trae binarios nativos.
+Para entrar a una sala con tus amigos, arranca con el mismo código de sala: `pear run --dev . #mundial-mx-2026`. Sin internet, un equipo corre `npm run lan-bootstrap` y los demás `pear run --dev . ?bootstrap=auto#mundial-mx-2026`.
 
-> Si falla resolviendo `@qvac/sdk` o `@tetherto/wdk`, instala cada uno por
-> separado con `@latest` (`npm install @qvac/sdk@latest`) — estos SDKs siguen
-> en beta y cambian de versión seguido.
+La guía completa (cartera de sesión, modo real, modo LAN, segundo peer, quiniela, distribución por `pear://` y solución de problemas) está en **[docs/INSTALACION.md](docs/INSTALACION.md)**.
 
-### Paso 4 — Arrancar la app
-
-```bash
-npm start
-# equivalente a: pear run --dev .
-```
-
-Debería abrirse una ventana de escritorio con la interfaz de MouFut. La
-primera vez verás una barra de progreso ("Descargando modelo... X%") mientras
-QVAC baja los modelos de IA (comentarista, Whisper, traductor) — es normal
-que tarde uno o dos minutos según tu conexión. Cuando termine, el estado de
-IA debe decir **"Listo"**.
-
-Si la ventana no abre o se queda en blanco, revisa "El comentarista responde
-`[Stub] ...`" en Solución de problemas — a veces indica que el runtime no
-cargó bien los plugins nativos.
-
-### Paso 5 — Tu cartera de sesión
-
-La app arranca con una **cartera de sesión ya lista** — no hace falta crear
-nada a mano. Al abrir, aparece un modal mostrando tu frase semilla BIP-39 de
-12 palabras: **anótala solo si querés reusar esa misma dirección después**,
-porque no se guarda en ningún lado (ni `localStorage` ni disco) y se pierde
-al cerrar o recargar la app. Es la opción más segura para un demo: nadie
-puede perder fondos reales por una frase que quedó tirada en texto plano.
-
-Vas a ver un banner rojo fijo con el modo activo — por ejemplo **"MODO DEMO ·
-Sepolia (testnet) · Balance simulado, sin fondos reales"**.
-
-> ℹ️ **Por defecto la cartera arranca en MODO DEMO sobre Sepolia (testnet) —
-> nunca toca fondos reales, sean de testnet o de mainnet.** La dirección se
-> deriva de verdad de la frase semilla (con `ethers`, para que la demo se vea
-> auténtica), pero el balance y cualquier envío son **simulados**: cero
-> conexión a ningún RPC.
->
-> **Si querés que la cartera opere de verdad** (útil para probar el flujo
-> real de WDK antes de grabar el video), activá el modo real desde la consola
-> de devtools de Pear con `localStorage.setItem('moufut_real_mainnet', '1')`
-> y recargá la ventana. Por defecto eso conecta contra **Sepolia (testnet)**
-> — necesitás USDt de prueba, conseguible mintéandolo vos mismo desde el
-> contrato de prueba [`0x7169d38820dfd117c3fa1f22a697dba58d90ba06`](https://sepolia.etherscan.io/address/0x7169d38820dfd117c3fa1f22a697dba58d90ba06)
-> ("Test Tether USD", función pública `_giveMeATokens`) — no arriesga nada
-> real. El banner cambia a rojo sólido con "MODO REAL".
->
-> **Cambiar a Ethereum mainnet real** (fondos reales, bajo tu propio riesgo,
-> NO recomendado para la demo): arrancá la app con la variable de entorno
-> `TESTNET=false` — por ejemplo `TESTNET=false pear run --dev .` (bash) o
-> `$env:TESTNET='false'; pear run --dev .` (PowerShell) — **además** de tener
-> activado `moufut_real_mainnet` en `localStorage`. El banner avisa
-> "¡FONDOS REALES!" cuando esta combinación está activa.
-
-Si ya tenés una frase semilla de una sesión anterior que anotaste, usá
-**"Importar cartera"** para volver a esa misma dirección. Guardarla es una
-decisión tuya y manual — la app nunca la persiste sola.
-
-### Paso 6 — Unirte a una sala P2P
-
-Cada sala es un código en la URL (`location.hash`). Por defecto todos caen en
-`moufut-default`; para una sala privada con tus amigos, arranca con un
-nombre propio:
-
-```bash
-pear run --dev . #mundial-mx-2026
-```
-
-Dentro de la app, el botón **"Copiar código de sala"** copia ese identificador
-para que lo compartas. Cualquiera que arranque MouFut con el mismo código de
-sala (mismo hash) entra a la misma malla P2P — no hace falta estar en la
-misma red local, Hyperswarm los encuentra vía DHT (necesita internet).
-
-### Paso 6b — Modo LAN sin internet (opcional)
-
-Para operar 100% sin internet (modo avión real, útil en un estadio sin señal),
-un dispositivo de la sala levanta su propio nodo bootstrap de HyperDHT en la
-red local — el mecanismo `DHT.bootstrapper()` documentado en
-[docs.pears.com](https://docs.pears.com/reference/building-blocks/hyperdht)
-para "redes aisladas o auto-alojadas" — y los demás peers apuntan ahí en vez
-de a los nodos públicos de internet.
-
-1. En **un** dispositivo (el "anfitrión" de la sala), con internet apagado o no:
-
-   ```bash
-   npm run lan-bootstrap
-   ```
-
-   Esto imprime la IP:puerto local, por ejemplo `192.168.1.75:49737`, y lo
-   anuncia por mDNS en la red local para que no haga falta escribirlo a mano.
-
-2. En los **demás** dispositivos (misma red Wi-Fi/hotspot, internet apagado),
-   arrancá la app con `?bootstrap=auto` — se autodescubre el nodo del paso 1
-   por mDNS, sin escribir ninguna IP:
-
-   ```bash
-   pear run --dev . ?bootstrap=auto#mundial-mx-2026
-   ```
-
-   Si el mDNS no llega a esa red (ej. routers que lo bloquean entre bandas
-   Wi-Fi), usá la IP:puerto exacta que imprimió el paso 1 en su lugar:
-
-   ```bash
-   pear run --dev . ?bootstrap=192.168.1.75:49737#mundial-mx-2026
-   ```
-
-3. El indicador de conexión muestra **"P2P · LAN sin internet"** en vez de
-   "P2P" cuando la sala está usando el bootstrap propio.
-
-Reproducido y verificado con `scripts/test-lan-offline.js` (dos peers se
-descubren y mandan un mensaje usando solo un bootstrap aislado en loopback,
-sin tocar la DHT pública) y `scripts/test-lan-discovery.js` (el anuncio/
-autodescubrimiento por mDNS se encuentra a sí mismo correctamente). Pendiente
-repetir ambos en dos dispositivos físicos reales con el internet apagado de
-verdad (dato del móvil apagado, sin Wi-Fi con salida a internet) — ver
-checklist en `TAREAS.md`.
-
-### Paso 7 — Probar con un segundo peer
-
-En otra terminal, otro dispositivo, o incluso otra ventana en la misma
-máquina, repite el Paso 4 con el mismo código de sala:
-
-```bash
-pear run --dev . #mundial-mx-2026
-```
-
-En unos segundos el indicador de conexión debe pasar de "Buscando..." a
-**"P2P · 1 peer"**. Prueba mandar un mensaje de chat o una reacción (⚽ GOL,
-falta, VAR) — debe aparecer del otro lado casi al instante.
-
-### Paso 8 — Probar la quiniela
-
-Con la cartera de sesión ya lista (Paso 5), ve a la pestaña de **Quiniela**,
-ingresa un marcador predicho y un monto en USDt, y pulsa **"Apostar"**. Cada
-apuesta se firma con tu identidad Ed25519 y se transmite a todos los peers de
-la sala; verás el ✓ verde de "firma verificada" junto a cada participante.
-Cuando termine el partido, cualquier peer reporta el marcador final y, si hay
-consenso por mayoría, el botón **"Liquidar pozo"** reparte el bote entre
-quienes acertaron.
-
-Con esto ya tienes el flujo completo funcionando: P2P + IA + quiniela USDt,
-todo sin servidor y sin salir del dispositivo.
-
----
-
-### Distribución nativa vía Pear (`pear://`)
-
-Pear no genera instaladores tradicionales (`.exe`/`.dmg`) — su forma nativa de
-distribuir una app es un link `pear://<key>`, que funciona como un torrent: solo
-está disponible mientras alguien lo esté *sembrando* (`pear seed`). Si quieres
-publicar MouFut así:
-
-```bash
-npm install -g pear
-pear touch                                      # genera tu propio link pear://<key>
-pear stage --no-pre pear://<tu-key> .           # sube el código a ese link
-pear seed pear://<tu-key>                       # déjalo corriendo para que otros puedan instalarlo
-```
-
-Quien quiera instalarlo entonces corre `pear run pear://<tu-key>` (con el runtime
-Pear ya instalado) y la app se sincroniza directo, sin pasar por GitHub. El
-`--no-pre` salta el pre-script de `@qvac/sdk` durante el stage (falla en algunos
-entornos de CI/sandbox); quítalo si tu máquina lo soporta.
-
-> Este camino se evaluó como reemplazo del ZIP y se descartó por ahora: el
-> stage completo falla con `ASSET_NOT_FOUND` (bug de resolución de rutas de
-> `@qvac/sdk` dentro de Pear) y, aunque funcionara, pesaría ~15 GB por
-> bundlear binarios nativos de todas las plataformas a la vez. Detalle
-> completo en `TAREAS.md`.
-
-## Pruebas
+<details>
+<summary><b>Pruebas</b></summary>
 
 No hace falta tener dos dispositivos físicos para validar la capa P2P — `scripts/`
 levanta varias instancias locales dentro del mismo proceso:
@@ -311,34 +150,9 @@ node scripts/test-stress-peers.js 12  # N peers en la misma sala (default 12)
 node scripts/test-ai-commentator.js   # comentarista QVAC (requiere runtime Bare/Pear, ver abajo)
 ```
 
-## Solución de problemas
+</details>
 
-- **La malla no conecta / "0 peers" para siempre**: revisa que el tráfico UDP
-  saliente no esté bloqueado (firewall, VPN, sandbox corporativo). Hyperswarm
-  necesita UDP para el DHT; TCP/HTTPS funcionando no es suficiente.
-- **Un peer recién conectado no recibe el primer mensaje**: la conexión puede
-  tardar ~1-3s en estabilizarse (hole-punching). El sync de estado de la
-  quiniela ya reintenta con backoff por esto; para tus propios mensajes,
-  no asumas entrega instantánea apenas dispara `onPeerJoin`.
-- **El comentarista responde `[Stub] ...` en vez de texto generado**: el SDK de
-  QVAC carga sus plugins nativos (`llamacpp-completion`, etc.) dentro del
-  runtime Bare/Pear — correr con `node` en vez de `pear run --dev .` hace que
-  el worker no arranque y cae al stub de respaldo (funciona como está
-  diseñado, pero no es inferencia real).
-- **El balance de la cartera se queda en `—`**: en modo demo (el default) el
-  balance es simulado y no debería fallar; si igual se queda en `—`, revisa
-  que la cartera tenga una dirección (`wallet.address`). Si activaste el modo
-  real (`moufut_real_mainnet`), la app consulta el saldo de USDt vía un RPC
-  público (Sepolia por defecto, `sepolia.drpc.org`; mainnet si además pusiste
-  `TESTNET=false`) y ese `—` puede ser el RPC caído o lento.
-- **Perdiste la frase semilla**: no hay forma de recuperarla — la cartera es
-  de sesión, nunca se guarda en ningún lado (ni siquiera `localStorage`), a
-  propósito. Si la necesitabas para volver a esa dirección, tenías que
-  haberla copiado del modal que aparece al crearla. En modo demo no hay nada
-  que perder (no hay fondos reales); en modo real, mové los fondos antes de
-  cerrar la sesión si no anotaste la frase.
-
-## Estado actual (roadmap por rondas del hackathon)
+## 📋 Estado (por rondas del hackathon)
 
 - [x] **Ronda X** — andamiaje del repo, estructura y stubs comentados.
 - [x] **Octavos** — P2P real (Hyperswarm) + comentarista QVAC on-device, verificado con `scripts/test-p2p-local.js`.
@@ -346,23 +160,35 @@ node scripts/test-ai-commentator.js   # comentarista QVAC (requiere runtime Bare
 - [x] **Semis** — WDK integrado: quiniela de USDt con firmas Ed25519, consenso por mayoría, sync de estado para peers que se unen tarde.
 - [ ] **Final** — demo en vivo sobre un partido real del Mundial. Ya resuelto: mensaje "sin internet" corregido para no contradecir la DHT, cartera en modo demo por defecto, imagen de preview (OG) a 1200×630, placeholder de video en la landing. Falta: probar en 2+ dispositivos físicos, probar con red congestionada/sin internet y grabar el video final (<3 min, ver `demo/guion.md`). El release `v1.0` ya está publicado. Ver `TAREAS.md` para el detalle completo.
 
-## Servicios de terceros / divulgación
+## 🔌 Servicios de terceros
 
 - **QVAC SDK** (`@qvac/sdk`) — IA on-device. Sin APIs de IA en la nube.
 - **WDK** (`@tetherto/wdk`) — cartera autocustodial y **efímera de sesión**: la frase semilla se genera en memoria al arrancar y nunca se guarda (ni `localStorage`, ni disco); las llaves nunca salen del dispositivo. Por defecto corre en **modo demo** (dirección real, balance/envíos simulados) sobre **Sepolia (testnet)**; el modo real (opt-in, ver Paso 5) opera de verdad contra el contrato de USDt de prueba en Sepolia por defecto — Ethereum mainnet real solo si además se arranca con `TESTNET=false`.
 - **Pears / Holepunch** (`hyperswarm`, `hypercore`, `autobase`) — transporte P2P.
 - No se usan backends propios ni servicios de IA en la nube.
 
-## Documentación oficial de las plataformas
+Documentación oficial:
 
 - Pears (P2P): https://docs.pears.com/
 - QVAC (IA local): https://docs.qvac.tether.io/
 - WDK (carteras): https://docs.wdk.tether.io/
 
-## Licencia
+## 🏆 Hackathon
 
-Apache 2.0 — ver [LICENSE](./LICENSE).
+Construido para la **Tether Developers Cup 2026**, pista **QVAC (IA local)**, apoyada en **Pears (P2P)** y **WDK (carteras)**.
+
+## 📄 Licencia
+
+Apache 2.0, ver [LICENSE](LICENSE).
 
 ---
 
-*MouFut — Tether Developers Cup 2026.*
+<div align="center">
+
+<img src="landing/favicon.svg" alt="" width="48" />
+
+**El partido pasa, no la conexión.**
+
+MouFut · Tether Developers Cup 2026
+
+</div>

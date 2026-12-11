@@ -122,16 +122,26 @@ function initBall(canvas) {
   rimRed.position.set(2.4, -2.2, -2.6)
   scene.add(rimRed)
 
+  let rafId = 0
+  let lastW = 0
+  let lastH = 0
   function resize() {
     const w = container.clientWidth
     const h = container.clientHeight
-    if (!w || !h) return
+    if (!w || !h || (w === lastW && h === lastH)) return
+    lastW = w
+    lastH = h
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
+    // setSize borra el canvas: si el loop está detenido (fuera de pantalla o
+    // movimiento reducido), redibujar un cuadro para que no quede vacío.
+    if (!rafId) renderer.render(scene, camera)
   }
   resize()
-  window.addEventListener('resize', resize)
+  // Sigue el tamaño real del contenedor, no solo el de la ventana.
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(container)
+  else window.addEventListener('resize', resize)
 
   let targetTiltX = 0
   let targetTiltZ = 0
@@ -140,21 +150,32 @@ function initBall(canvas) {
     const ny = (e.clientY / window.innerHeight) * 2 - 1
     targetTiltZ = nx * 0.18
     targetTiltX = ny * 0.12
+    // Con movimiento reducido el loop está parado: se reanuda solo para
+    // seguir el mouse y se vuelve a parar cuando la inclinación se asienta.
+    if (reduceMotion) updateLoop()
   })
 
   // El render loop solo corre con la pestaña visible y el balón en pantalla:
   // al bajar a la demo o al FAQ (o cambiar de pestaña) se detiene del todo en
   // vez de seguir dibujando WebGL a 60 fps sin que nadie lo vea.
+  // Con prefers-reduced-motion el balón no gira y el loop solo corre
+  // mientras la inclinación del mouse se asienta: un cuadro fijo el resto
+  // del tiempo, en vez de redibujar la misma escena 60 veces por segundo.
   let tabVisible = document.visibilityState !== 'hidden'
   let onScreen = true
-  let rafId = 0
 
   function animate() {
-    rafId = requestAnimationFrame(animate)
+    rafId = 0
     if (!reduceMotion) ball.rotation.y += 0.0022
-    rig.rotation.x += (targetTiltX - rig.rotation.x) * 0.05
-    rig.rotation.z += (targetTiltZ - rig.rotation.z) * 0.05
+    const dx = targetTiltX - rig.rotation.x
+    const dz = targetTiltZ - rig.rotation.z
+    rig.rotation.x += dx * 0.05
+    rig.rotation.z += dz * 0.05
     renderer.render(scene, camera)
+    const settling = Math.abs(dx) > 1e-4 || Math.abs(dz) > 1e-4
+    if (tabVisible && onScreen && (!reduceMotion || settling)) {
+      rafId = requestAnimationFrame(animate)
+    }
   }
 
   function updateLoop() {

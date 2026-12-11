@@ -36,15 +36,29 @@ if (canvas) {
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect()
       // En el celular la barra de direcciones dispara "resize" al hacer
-      // scroll sin cambiar el tamaño del hero: no volver a sortear las
-      // partículas en ese caso (se veía un salto).
+      // scroll sin cambiar el tamaño del hero: no tocar nada en ese caso.
       if (rect.width === width && rect.height === height) return
+      const prevW = width
+      const prevH = height
       width = rect.width
       height = rect.height
-      canvas.width = width * dpr
-      canvas.height = height * dpr
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      particles = Array.from({ length: countForArea(width, height) }, makeParticle)
+      if (!particles.length || !prevW || !prevH) {
+        particles = Array.from({ length: countForArea(width, height) }, makeParticle)
+        return
+      }
+      // El hero cambió de tamaño (fuentes web que terminan de cargar, giro del
+      // celular): se reescalan las posiciones en vez de volver a sortearlas,
+      // así no hay salto, y se ajusta la cantidad al área nueva.
+      for (const p of particles) {
+        p.x *= width / prevW
+        p.y *= height / prevH
+      }
+      const n = countForArea(width, height)
+      if (n < particles.length) particles.length = n
+      while (particles.length < n) particles.push(makeParticle())
     }
 
     // Igual que el balón: el loop se detiene con la pestaña oculta o con el
@@ -101,7 +115,11 @@ if (canvas) {
     }
 
     resize()
-    window.addEventListener('resize', resize)
+    // El buffer del canvas sigue al tamaño real del hero (no solo a la
+    // ventana): si el hero se acorta al cargar las fuentes, las partículas
+    // ya no se dibujan achatadas.
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas.parentElement)
+    else window.addEventListener('resize', resize)
     updateLoop()
   }
 }

@@ -8,13 +8,13 @@
 
 *El partido pasa, no la conexión.*
 
-[![Página del proyecto](https://img.shields.io/badge/Página-moufut.vercel.app-0F5A3D?style=for-the-badge&logo=vercel&logoColor=white)](https://moufut.vercel.app)
+[![Página del proyecto](https://img.shields.io/badge/Página-moufut.vercel.app-00B368?style=for-the-badge&logo=vercel&logoColor=white)](https://moufut.vercel.app)
 [![Release v1.0](https://img.shields.io/badge/Release-v1.0-1f2937?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ALFA117/moufut/releases/tag/v1.0)
 [![Tether Developers Cup](https://img.shields.io/badge/Tether_Developers_Cup-2026-009393?style=for-the-badge)](#-hackathon)
 [![Licencia Apache 2.0](https://img.shields.io/badge/Licencia-Apache_2.0-555?style=for-the-badge)](LICENSE)
 
 ![Pears](https://img.shields.io/badge/Pears-Holepunch-111111)
-![Hyperswarm](https://img.shields.io/badge/Hyperswarm-P2P-0F5A3D)
+![Hyperswarm](https://img.shields.io/badge/Hyperswarm-P2P-00B368)
 ![QVAC](https://img.shields.io/badge/QVAC_SDK-IA_on--device-009393)
 ![WDK](https://img.shields.io/badge/Tether_WDK-cartera-009393)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)

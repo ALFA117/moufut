@@ -61,7 +61,7 @@ Así se ve una sala en la simulación de la página (mensajes de ejemplo):
 </tr>
 <tr>
 <td width="50%"><img src="docs/img/porque.jpg" alt="Por qué MouFut: sin servidor central, privado por diseño y dinero entre amigos" /><p align="center"><sub>Lo importante sobrevive sin un servidor.</sub></p></td>
-<td width="50%"><img src="docs/img/oscuro.jpg" alt="La portada de la página de MouFut en modo oscuro" /><p align="center"><sub>Modo oscuro.</sub></p></td>
+<td width="50%"><img src="docs/img/correr.jpg" alt="Sección para empezar de la página: descargar el ZIP o clonar el repo y correrlo con Pear" /><p align="center"><sub>Descárgalo o clónalo y córrelo con Pear.</sub></p></td>
 </tr>
 </table>
 

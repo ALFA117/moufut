@@ -35,6 +35,10 @@ if (canvas) {
 
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect()
+      // En el celular la barra de direcciones dispara "resize" al hacer
+      // scroll sin cambiar el tamaño del hero: no volver a sortear las
+      // partículas en ese caso (se veía un salto).
+      if (rect.width === width && rect.height === height) return
       width = rect.width
       height = rect.height
       canvas.width = width * dpr
@@ -43,17 +47,18 @@ if (canvas) {
       particles = Array.from({ length: countForArea(width, height) }, makeParticle)
     }
 
-    let tabVisible = true
-    document.addEventListener('visibilitychange', () => {
-      tabVisible = document.visibilityState === 'visible'
-    })
+    // Igual que el balón: el loop se detiene con la pestaña oculta o con el
+    // hero fuera de pantalla, y retoma donde quedó al volver.
+    let tabVisible = document.visibilityState !== 'hidden'
+    let onScreen = true
+    let rafId = 0
 
     let last = performance.now()
     function tick(now) {
-      requestAnimationFrame(tick)
+      rafId = requestAnimationFrame(tick)
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
-      if (!tabVisible || !width || !height) return
+      if (!width || !height) return
 
       ctx.clearRect(0, 0, width, height)
       for (const p of particles) {
@@ -72,8 +77,31 @@ if (canvas) {
       ctx.globalAlpha = 1
     }
 
+    function updateLoop() {
+      const shouldRun = tabVisible && onScreen
+      if (shouldRun && !rafId) {
+        last = performance.now()
+        rafId = requestAnimationFrame(tick)
+      } else if (!shouldRun && rafId) {
+        cancelAnimationFrame(rafId)
+        rafId = 0
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      tabVisible = document.visibilityState !== 'hidden'
+      updateLoop()
+    })
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        onScreen = entries[entries.length - 1].isIntersecting
+        updateLoop()
+      }).observe(canvas.parentElement)
+    }
+
     resize()
     window.addEventListener('resize', resize)
-    requestAnimationFrame(tick)
+    updateLoop()
   }
 }

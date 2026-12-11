@@ -139,6 +139,10 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    /* Sin esto las animaciones "infinite" (fondo a la deriva, pulso de la
+       demo, cursor de la terminal) siguen repitiéndose cada 0.01ms y pueden
+       parpadear en vez de quedarse quietas. */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

@@ -142,20 +142,42 @@ function initBall(canvas) {
     targetTiltX = ny * 0.12
   })
 
-  let tabVisible = true
-  document.addEventListener('visibilitychange', () => {
-    tabVisible = document.visibilityState === 'visible'
-  })
+  // El render loop solo corre con la pestaña visible y el balón en pantalla:
+  // al bajar a la demo o al FAQ (o cambiar de pestaña) se detiene del todo en
+  // vez de seguir dibujando WebGL a 60 fps sin que nadie lo vea.
+  let tabVisible = document.visibilityState !== 'hidden'
+  let onScreen = true
+  let rafId = 0
 
   function animate() {
-    requestAnimationFrame(animate)
-    if (!tabVisible) return
+    rafId = requestAnimationFrame(animate)
     if (!reduceMotion) ball.rotation.y += 0.0022
     rig.rotation.x += (targetTiltX - rig.rotation.x) * 0.05
     rig.rotation.z += (targetTiltZ - rig.rotation.z) * 0.05
     renderer.render(scene, camera)
   }
-  animate()
+
+  function updateLoop() {
+    const shouldRun = tabVisible && onScreen
+    if (shouldRun && !rafId) rafId = requestAnimationFrame(animate)
+    else if (!shouldRun && rafId) { cancelAnimationFrame(rafId); rafId = 0 }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    tabVisible = document.visibilityState !== 'hidden'
+    updateLoop()
+  })
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting
+      updateLoop()
+    }).observe(container)
+  }
+
+  // Primer cuadro siempre, aunque la página abra con el balón fuera de pantalla.
+  renderer.render(scene, camera)
+  updateLoop()
 
   requestAnimationFrame(() => container.classList.add('ball-ready'))
 }
